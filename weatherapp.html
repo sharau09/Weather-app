@@ -1,142 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weather App</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .weather-container {
-            text-align: center;
-            padding: 20px;
-            background-color: #fff;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            width: 300px;
-        }
-        .weather-container h1 {
-            margin-bottom: 20px;
-        }
-        .weather-info {
-            font-size: 18px;
-        }
-        .temp {
-            font-size: 36px;
-            font-weight: bold;
-            color: #ff5722;
-        }
-        .button {
-            padding: 10px 20px;
-            font-size: 16px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            margin-top: 20px;
-        }
-        .button:hover {
-            background-color: #45a049;
-        }
-        .input-container {
-            margin-top: 20px;
-        }
-        .input-container input {
-            padding: 8px;
-            font-size: 16px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-        }
-    </style>
-</head>
-<body>
-    <div class="weather-container">
-        <h1>Weather App</h1>
-        <div id="weather-info" class="weather-info">
-            <p>Loading weather data...</p>
-        </div>
-        <div class="input-container">
-            <input type="text" id="location-input" placeholder="Enter city name">
-            <button class="button" onclick="getWeatherByCity()">Get Weather</button>
-        </div>
-        <button class="button" onclick="getWeather()">Get Current Location Weather</button>
-    </div>
-
-    <script>
-        // Define the OpenWeatherMap API key and URL
-        const apiKey = 'YOUR_API_KEY';  // Replace with your OpenWeatherMap API key
-        const apiUrl = 'https://api.openweathermap.org/data/2.5/weather';
-
-        // Function to get weather data by city name
-        function getWeatherByCity() {
-            const city = document.getElementById('location-input').value;
-            if (!city) {
-                alert('Please enter a city name');
-                return;
-            }
-            fetchWeatherData({ q: city });
-        }
-
-        // Function to get weather data by user's location
-        function getWeather() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(position => {
-                    const latitude = position.coords.latitude;
-                    const longitude = position.coords.longitude;
-                    fetchWeatherData({ lat: latitude, lon: longitude });
-                }, error => {
-                    alert('Unable to retrieve your location');
-                });
-            } else {
-                alert('Geolocation is not supported by this browser.');
-            }
-        }
-
-        // Function to fetch weather data from the API
-        function fetchWeatherData(params) {
-            const url = `${apiUrl}?${new URLSearchParams({
-                ...params,
-                appid: apiKey,
-                units: 'metric',  // Use 'imperial' for Fahrenheit
-            })}`;
-
-            fetch(url)
-                .then(response => response.json())
-                .then(data => displayWeatherData(data))
-                .catch(error => alert('Error fetching weather data: ' + error));
-        }
-
-        // Function to display the weather data on the page
-        function displayWeatherData(data) {
-            const weatherInfo = document.getElementById('weather-info');
-            if (data.cod === '404') {
-                weatherInfo.innerHTML = '<p>City not found.</p>';
-                return;
-            }
-
-            const temp = data.main.temp;
-            const description = data.weather[0].description;
-            const city = data.name;
-            const country = data.sys.country;
-            const humidity = data.main.humidity;
-            const windSpeed = data.wind.speed;
-
-            weatherInfo.innerHTML = `
-                <p class="temp">${temp}°C</p>
-                <p>${description}</p>
-                <p>${city}, ${country}</p>
-                <p>Humidity: ${humidity}%</p>
-                <p>Wind Speed: ${windSpeed} m/s</p>
-            `;
-        }
-    </script>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather Now</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#10243b;background:#eaf4ff}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}.card{width:min(100%,440px);background:#fff;border:1px solid #d7e8f8;border-radius:24px;padding:28px;box-shadow:0 18px 55px #21466b18}h1{margin:0 0 6px;color:#15558b}.muted{color:#62788d}.search{display:flex;gap:8px;margin:22px 0}.search input{min-width:0;flex:1;padding:12px;border:1px solid #bfd3e6;border-radius:10px}.search button, .location{border:0;border-radius:10px;padding:12px 16px;background:#1769aa;color:white;cursor:pointer}.location{width:100%;background:#e6f2fc;color:#15558b}.weather{margin-top:22px;min-height:130px}.temp{font-size:52px;font-weight:750;margin:4px 0}.details{display:flex;gap:18px;flex-wrap:wrap;color:#536d85}.message{color:#9a4d12;min-height:24px}
+</style></head>
+<body><main class="card"><h1>Weather Now</h1><div class="muted">Current conditions by city or device location</div>
+<form class="search" id="search"><input id="city" aria-label="City name" placeholder="Enter a city, e.g. Pune" required><button>Search</button></form>
+<button class="location" id="locate" type="button">Use my current location</button><p class="message" id="message" role="status" aria-live="polite"></p>
+<section class="weather" id="weather" aria-live="polite">Search for a city to see current weather.</section></main>
+<script>
+const $=id=>document.getElementById(id);const weatherCode={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Heavy rain showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with hail'};
+async function showWeather(lat,lon,place){$('message').textContent='Loading weather…';$('weather').textContent='';try{const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=auto`;const r=await fetch(url);if(!r.ok)throw Error('Weather service is unavailable.');const d=await r.json();const c=d.current;if(!c)throw Error('No current conditions were returned.');const box=document.createElement('div');const title=document.createElement('h2');title.textContent=place;const temp=document.createElement('p');temp.className='temp';temp.textContent=`${Math.round(c.temperature_2m)}°C`;const desc=document.createElement('p');desc.textContent=weatherCode[c.weather_code]||'Current conditions';const details=document.createElement('div');details.className='details';details.textContent=`Feels like ${c.apparent_temperature}°C · Humidity ${c.relative_humidity_2m}% · Wind ${c.wind_speed_10m} km/h`;box.append(title,temp,desc,details);$('weather').replaceChildren(box);$('message').textContent='';}catch(e){$('message').textContent=e.message||'Unable to load weather.';}}
+async function citySearch(name){$('message').textContent='Finding city…';try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=en&format=json`);if(!r.ok)throw Error('City lookup failed.');const d=await r.json();if(!d.results?.length)throw Error('City not found. Try a nearby larger city.');const p=d.results[0];await showWeather(p.latitude,p.longitude,[p.name,p.admin1,p.country].filter(Boolean).join(', '));}catch(e){$('message').textContent=e.message;}}
+$('search').addEventListener('submit',e=>{e.preventDefault();const value=$('city').value.trim();if(value)citySearch(value);});$('locate').addEventListener('click',()=>{if(!navigator.geolocation){$('message').textContent='Geolocation is not supported by this browser.';return;}$('message').textContent='Requesting location permission…';navigator.geolocation.getCurrentPosition(p=>showWeather(p.coords.latitude,p.coords.longitude,'Your current location'),()=>{$('message').textContent='Location permission was denied or unavailable. Search by city instead.';},{timeout:10000,maximumAge:300000});});
+</script></body></html>
